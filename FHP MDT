@@ -1,0 +1,105 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Search, Shield, ClipboardList, LogOut, Plus } from "lucide-react";
+
+export default function FHPMDT() {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [calls, setCalls] = useState([
+    { id: "25-0142", type: "Traffic Stop", unit: "SRT-2", location: "US-90", status: "Active" },
+    { id: "25-0143", type: "Barricaded Subject", unit: "SRT-1", location: "Liberty Ave", status: "Staged" },
+  ]);
+
+  const [search, setSearch] = useState("");
+  const [newCall, setNewCall] = useState({ id: "", type: "", unit: "", location: "", status: "Active" });
+
+  const filtered = calls.filter((c) =>
+    Object.values(c).some((v) => v.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  if (!loggedIn) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <Card className="w-[380px] rounded-2xl shadow-xl">
+            <CardContent className="p-8 space-y-4">
+              <div className="flex items-center gap-2 text-xl font-bold">
+                <Shield /> FHP MDT Login
+              </div>
+              <Input placeholder="Badge / Username" />
+              <Input type="password" placeholder="Password" />
+              <Button className="w-full" onClick={() => setLoggedIn(true)}>Login</Button>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-100 p-6">
+      <div className="max-w-6xl mx-auto space-y-6">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-between items-center">
+          <h1 className="text-3xl font-bold">Florida Highway Patrol MDT</h1>
+          <Button variant="destructive" onClick={() => setLoggedIn(false)} className="flex gap-2"><LogOut size={18}/>Logout</Button>
+        </motion.div>
+
+        <Card className="rounded-2xl shadow">
+          <CardContent className="p-6 space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-xl font-semibold flex items-center gap-2"><ClipboardList/> Active Calls</h2>
+              <div className="flex gap-2">
+                <Input placeholder="Search…" value={search} onChange={(e)=>setSearch(e.target.value)} />
+                <Button variant="outline"><Search/></Button>
+              </div>
+            </div>
+
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Call #</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Unit</TableHead>
+                  <TableHead>Location</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((c) => (
+                  <TableRow key={c.id}>
+                    <TableCell className="font-mono">{c.id}</TableCell>
+                    <TableCell>{c.type}</TableCell>
+                    <TableCell>{c.unit}</TableCell>
+                    <TableCell>{c.location}</TableCell>
+                    <TableCell><Badge>{c.status}</Badge></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl shadow">
+          <CardContent className="p-6 space-y-4">
+            <h2 className="text-xl font-semibold flex items-center gap-2"><Plus/> Create New Call</h2>
+            <div className="grid grid-cols-2 gap-4">
+              <Input placeholder="Call #" value={newCall.id} onChange={(e)=>setNewCall({...newCall,id:e.target.value})}/>
+              <Input placeholder="Type" value={newCall.type} onChange={(e)=>setNewCall({...newCall,type:e.target.value})}/>
+              <Input placeholder="Unit" value={newCall.unit} onChange={(e)=>setNewCall({...newCall,unit:e.target.value})}/>
+              <Input placeholder="Location" value={newCall.location} onChange={(e)=>setNewCall({...newCall,location:e.target.value})}/>
+            </div>
+            <Button onClick={() => {
+              if(!newCall.id) return;
+              setCalls([...calls, newCall]);
+              setNewCall({ id: "", type: "", unit: "", location: "", status: "Active" });
+            }}>Add Call</Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
